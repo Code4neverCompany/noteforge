@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import Sidebar from './Sidebar'
+import PerformanceDashboard from '../Performance/PerformanceDashboard'
 import './Layout.css'
 
 interface LayoutProps {
@@ -23,6 +24,8 @@ export default function Layout({ children, onCreateNote, onSelectNote, currentNo
     if (saved) return saved === 'true'
     return window.innerWidth >= 768
   })
+
+  const [showPerformance, setShowPerformance] = useState(false)
 
   useEffect(() => {
     if (darkMode) {
@@ -50,6 +53,11 @@ export default function Layout({ children, onCreateNote, onSelectNote, currentNo
         e.preventDefault()
         setDarkMode(prev => !prev)
       }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'p') {
+        e.preventDefault()
+        setShowPerformance(prev => !prev)
+      }
     }
 
     window.addEventListener('keydown', handleKeyboard)
@@ -67,6 +75,7 @@ export default function Layout({ children, onCreateNote, onSelectNote, currentNo
         onSelectNote={onSelectNote}
         currentNoteId={currentNoteId}
         noteListVersion={noteListVersion}
+        onShowPerformance={() => setShowPerformance(true)}
       />
 
       <main className={`main-content ${!sidebarOpen ? 'sidebar-closed' : ''}`}>
@@ -87,6 +96,10 @@ export default function Layout({ children, onCreateNote, onSelectNote, currentNo
           className="sidebar-overlay md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
+      )}
+
+      {showPerformance && (
+        <PerformanceDashboard onClose={() => setShowPerformance(false)} />
       )}
     </div>
   )

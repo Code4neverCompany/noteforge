@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Layout from './components/Layout/Layout'
 import NoteEditor from './components/Editor/NoteEditor'
-import { StorageService } from './services/StorageService'
+import { CachedStorageService } from './services/CachedStorageService'
 import type { Note } from './types'
 import './App.css'
 
@@ -21,7 +21,7 @@ function App() {
       backlinks: [],
     }
 
-    StorageService.addNote(newNote)
+    CachedStorageService.addNote(newNote)
     setCurrentNoteId(newNote.id)
     setNoteListVersion(v => v + 1)
   }

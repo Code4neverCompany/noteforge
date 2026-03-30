@@ -1,4 +1,5 @@
 import type { Note, NoteExport } from '../types'
+import { CachedStorageService } from './CachedStorageService'
 import { StorageService } from './StorageService'
 
 export class ExportImportService {
@@ -8,7 +9,7 @@ export class ExportImportService {
    * Export all notes as JSON and trigger download
    */
   static exportAllAsJSON(): void {
-    const notes = StorageService.getAllNotes()
+    const notes = CachedStorageService.getAllNotes()
     const exportData: NoteExport = {
       version: this.EXPORT_VERSION,
       exportedAt: Date.now(),
@@ -67,7 +68,7 @@ export class ExportImportService {
       lines.push('')
       lines.push('## Linked Notes')
       note.linkedNotes.forEach(id => {
-        const linkedNote = StorageService.getNote(id)
+        const linkedNote = CachedStorageService.getNote(id)
         if (linkedNote) {
           lines.push(`- [[${linkedNote.title}]]`)
         }
@@ -102,7 +103,7 @@ export class ExportImportService {
         throw new Error('Invalid export file format: missing notes array')
       }
 
-      const existingNotes = StorageService.getAllNotes()
+      const existingNotes = CachedStorageService.getAllNotes()
       const existingIds = new Set(existingNotes.map(n => n.id))
 
       const notesToAdd: Note[] = []
@@ -122,7 +123,7 @@ export class ExportImportService {
             continue
           } else {
             // Merge: update existing note
-            StorageService.updateNote(note.id, note)
+            CachedStorageService.updateNote(note.id, note)
             results.imported++
           }
         } else {
@@ -131,10 +132,12 @@ export class ExportImportService {
         }
       }
 
-      // Add new notes
+      // Add new notes (use StorageService for bulk operation to bypass debouncing)
       if (notesToAdd.length > 0) {
         const allNotes = [...existingNotes, ...notesToAdd]
         StorageService.saveNotes(allNotes)
+        // Refresh cache after bulk import
+        CachedStorageService.refreshCache()
       }
 
       return results

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import type { Note } from '../../types'
-import { StorageService } from '../../services/StorageService'
+import { CachedStorageService } from '../../services/CachedStorageService'
 import TagInput from '../TagInput/TagInput'
 import './NoteEditor.css'
 
@@ -23,7 +23,7 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
 
   useEffect(() => {
     if (noteId) {
-      const loadedNote = StorageService.getNote(noteId)
+      const loadedNote = CachedStorageService.getNote(noteId)
       if (loadedNote) {
         setNote(loadedNote)
         setTitle(loadedNote.title)
@@ -31,12 +31,12 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
         setTags(loadedNote.tags || [])
 
         const backlinkNotes = loadedNote.backlinks
-          .map(id => StorageService.getNote(id))
+          .map(id => CachedStorageService.getNote(id))
           .filter((n): n is Note => n !== null)
         setBacklinks(backlinkNotes)
 
         const outgoingLinkedNotes = loadedNote.linkedNotes
-          .map(id => StorageService.getNote(id))
+          .map(id => CachedStorageService.getNote(id))
           .filter((n): n is Note => n !== null)
         setLinkedNotes(outgoingLinkedNotes)
       }
@@ -53,21 +53,21 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   const saveNote = (newTitle: string, newContent: string, newTags: string[]) => {
     if (!noteId) return
 
-    StorageService.updateNote(noteId, {
+    CachedStorageService.updateNote(noteId, {
       title: newTitle,
       content: newContent,
       tags: newTags,
     })
 
-    const updatedNote = StorageService.getNote(noteId)
+    const updatedNote = CachedStorageService.getNote(noteId)
     if (updatedNote) {
       const backlinkNotes = updatedNote.backlinks
-        .map(id => StorageService.getNote(id))
+        .map(id => CachedStorageService.getNote(id))
         .filter((n): n is Note => n !== null)
       setBacklinks(backlinkNotes)
 
       const outgoingLinkedNotes = updatedNote.linkedNotes
-        .map(id => StorageService.getNote(id))
+        .map(id => CachedStorageService.getNote(id))
         .filter((n): n is Note => n !== null)
       setLinkedNotes(outgoingLinkedNotes)
     }
@@ -122,7 +122,7 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   const handleDeleteConfirm = () => {
     if (!noteId) return
 
-    StorageService.deleteNote(noteId)
+    CachedStorageService.deleteNote(noteId)
     setShowDeleteConfirm(false)
 
     if (onNoteDelete) {
@@ -197,7 +197,7 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
         </div>
         <TagInput
           tags={tags}
-          allTags={StorageService.getAllTags()}
+          allTags={CachedStorageService.getAllTags()}
           onChange={handleTagsChange}
         />
         <div className="editor-meta">
