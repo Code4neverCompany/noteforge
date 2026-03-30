@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ExportImport from '../ExportImport/ExportImport'
 import { CachedStorageService, type NoteMetadata } from '../../services/CachedStorageService'
 import VirtualNoteList from './VirtualNoteList'
@@ -15,15 +15,28 @@ interface SidebarProps {
   currentNoteId?: string | null
   noteListVersion?: number
   onShowPerformance?: () => void
+  onShowShortcuts?: () => void
+  registerSearchInput?: (input: HTMLInputElement | null) => void
+  registerClearSearch?: (clearFn: () => void) => void
 }
 
-export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, onCreateNote, onSelectNote, currentNoteId, noteListVersion, onShowPerformance }: SidebarProps) {
+export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, onCreateNote, onSelectNote, currentNoteId, noteListVersion, onShowPerformance, onShowShortcuts, registerSearchInput, registerClearSearch }: SidebarProps) {
   const [notes, setNotes] = useState<NoteMetadata[]>([])
   const [sortOrder, setSortOrder] = useState<SortOrder>(() => CachedStorageService.getSortPreference())
   const [draggedNote, setDraggedNote] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [allTags, setAllTags] = useState<string[]>([])
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Register search input and clear function
+  useEffect(() => {
+    registerSearchInput?.(searchInputRef.current)
+    registerClearSearch?.(() => {
+      setSearchQuery('')
+      setSelectedTag(null)
+    })
+  }, [registerSearchInput, registerClearSearch])
 
   const loadNotes = () => {
     // Use optimized cached service with search caching
@@ -69,10 +82,6 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
     const targetIndex = notes.findIndex(n => n.id === targetNoteId)
 
     if (draggedIndex === -1 || targetIndex === -1) return
-
-    notes.forEach((note, index) => {
-      StorageService.updateCustomOrder(note.id, index)
-    })
 
     const newNotes = [...notes]
     const [draggedItem] = newNotes.splice(draggedIndex, 1)
@@ -132,6 +141,7 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
             <path d="m21 21-4.35-4.35" />
           </svg>
           <input
+            ref={searchInputRef}
             type="text"
             placeholder="Search notes..."
             className="search-input"
@@ -238,7 +248,11 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
           )}
         </button>
 
-        <button className="shortcuts-btn" title="Keyboard shortcuts (?)">
+        <button
+          className="shortcuts-btn"
+          onClick={onShowShortcuts}
+          title="Keyboard shortcuts (?)"
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />

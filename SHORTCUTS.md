@@ -4,19 +4,21 @@
 
 | Shortcut | Action | Description |
 |----------|--------|-------------|
-| `Ctrl/Cmd + B` | Toggle Sidebar | Show or hide the notes sidebar |
-| `Ctrl/Cmd + Shift + D` | Toggle Dark Mode | Switch between light and dark themes |
+| `Ctrl/Cmd + N` | New Note | Create a new note |
+| `Ctrl/Cmd + S` | Save Confirmation | Show save confirmation (auto-save is enabled) |
+| `Ctrl/Cmd + F` | Focus Search | Focus the search input in the sidebar |
+| `Ctrl/Cmd + B` | Toggle Dark Mode | Switch between light and dark themes |
+| `Ctrl/Cmd + Shift + B` | Toggle Sidebar | Show or hide the notes sidebar |
+| `Escape` | Clear Search | Clear search query and tag filter |
+| `?` | Keyboard Shortcuts Help | Show this help modal |
+| `Ctrl/Cmd + Shift + P` | Performance Dashboard | Show performance metrics (dev feature) |
 
 ## Coming Soon
 
-The following shortcuts will be added in future releases:
+The following shortcuts may be added in future releases:
 
-- `Ctrl/Cmd + N` - Create new note
-- `Ctrl/Cmd + S` - Save current note (auto-save enabled)
-- `Ctrl/Cmd + F` - Focus search
-- `Ctrl/Cmd + /` - Show keyboard shortcuts help
 - `Ctrl/Cmd + K` - Quick command palette
-- `Esc` - Close modals and dialogs
+- `Ctrl/Cmd + /` - Alternative shortcuts help trigger
 
 ## Accessibility
 
