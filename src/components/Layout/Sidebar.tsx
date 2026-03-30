@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import ExportImport from '../ExportImport/ExportImport'
+import AdvancedSearch from '../Search/AdvancedSearch'
 import { CachedStorageService, type NoteMetadata } from '../../services/CachedStorageService'
 import VirtualNoteList from './VirtualNoteList'
 import type { SortOrder } from '../../types'
@@ -8,24 +9,26 @@ import './Sidebar.css'
 interface SidebarProps {
   isOpen: boolean
   onToggle: () => void
-  darkMode: boolean
-  onToggleDarkMode: () => void
+  sidebarWidth: number
   onCreateNote?: () => void
   onSelectNote?: (noteId: string) => void
   currentNoteId?: string | null
   noteListVersion?: number
   onShowPerformance?: () => void
   onShowShortcuts?: () => void
+  onShowSettings?: () => void
   registerSearchInput?: (input: HTMLInputElement | null) => void
   registerClearSearch?: (clearFn: () => void) => void
 }
 
-export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, onCreateNote, onSelectNote, currentNoteId, noteListVersion, onShowPerformance, onShowShortcuts, registerSearchInput, registerClearSearch }: SidebarProps) {
+export default function Sidebar({ isOpen, onToggle, sidebarWidth, onCreateNote, onSelectNote, currentNoteId, noteListVersion, onShowPerformance, onShowShortcuts, onShowSettings, registerSearchInput, registerClearSearch }: SidebarProps) {
   const [notes, setNotes] = useState<NoteMetadata[]>([])
   const [sortOrder, setSortOrder] = useState<SortOrder>(() => CachedStorageService.getSortPreference())
   const [draggedNote, setDraggedNote] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [dateFrom, setDateFrom] = useState<number | null>(null)
+  const [dateTo, setDateTo] = useState<number | null>(null)
   const [allTags, setAllTags] = useState<string[]>([])
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -35,6 +38,8 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
     registerClearSearch?.(() => {
       setSearchQuery('')
       setSelectedTag(null)
+      setDateFrom(null)
+      setDateTo(null)
     })
   }, [registerSearchInput, registerClearSearch])
 
@@ -43,7 +48,9 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
     const filtered = CachedStorageService.filterAndSortNotesMetadata(
       searchQuery,
       selectedTag,
-      sortOrder
+      sortOrder,
+      dateFrom,
+      dateTo
     )
     setNotes(filtered)
     setAllTags(CachedStorageService.getAllTags())
@@ -51,7 +58,7 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
 
   useEffect(() => {
     loadNotes()
-  }, [sortOrder, noteListVersion, searchQuery, selectedTag])
+  }, [sortOrder, noteListVersion, searchQuery, selectedTag, dateFrom, dateTo])
 
   const handleImportComplete = () => {
     loadNotes()
@@ -104,7 +111,10 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
   }
 
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+    <aside
+      className={`sidebar ${isOpen ? 'open' : 'closed'}`}
+      style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+    >
       <div className="sidebar-header">
         <h1 className="sidebar-logo">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="logo-icon">
@@ -135,20 +145,22 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
           New Note
         </button>
 
-        <div className="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="search-icon">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            ref={searchInputRef}
-            type="text"
-            placeholder="Search notes..."
-            className="search-input"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <AdvancedSearch
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedTag={selectedTag}
+          onTagChange={setSelectedTag}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateRangeChange={(from, to) => {
+            setDateFrom(from)
+            setDateTo(to)
+          }}
+          sortOrder={sortOrder}
+          onSortOrderChange={handleSortChange}
+          allTags={allTags}
+          searchInputRef={searchInputRef}
+        />
 
         <div className="sort-dropdown">
           <label htmlFor="sort-order" className="sort-label">
@@ -231,21 +243,15 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
         <ExportImport onImportComplete={handleImportComplete} />
 
         <button
-          className="theme-toggle"
-          onClick={onToggleDarkMode}
-          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={`${darkMode ? 'Light' : 'Dark'} mode (Ctrl+B)`}
+          className="settings-btn"
+          onClick={onShowSettings}
+          aria-label="Open settings"
+          title="Settings (Ctrl+,)"
         >
-          {darkMode ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="5" />
-              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          )}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m7.07 7.07l4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m7.07-7.07l4.24-4.24" />
+          </svg>
         </button>
 
         <button

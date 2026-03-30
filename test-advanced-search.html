@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteForge - Advanced Search Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    h2 {
+      color: #666;
+      margin-top: 0;
+    }
+    .test-item {
+      padding: 10px;
+      margin: 10px 0;
+      background: #f9f9f9;
+      border-left: 3px solid #4CAF50;
+      border-radius: 4px;
+    }
+    .test-item.pending {
+      border-left-color: #FF9800;
+    }
+    .test-item.failed {
+      border-left-color: #f44336;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+    .feature-list li {
+      padding: 8px;
+      margin: 5px 0;
+      background: #e8f5e9;
+      border-radius: 4px;
+    }
+    .feature-list li:before {
+      content: "✓ ";
+      color: #4CAF50;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+    .button {
+      display: inline-block;
+      padding: 10px 20px;
+      margin: 10px 5px;
+      background: #2196F3;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .button:hover {
+      background: #1976D2;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 NoteForge Advanced Search & Filtering Test</h1>
+
+  <div class="test-section">
+    <h2>Test Instructions</h2>
+    <p>Follow these steps to verify all advanced search features:</p>
+    <ol>
+      <li>Open NoteForge in the browser: <a href="http://localhost:5182" class="button" target="_blank">Open NoteForge</a></li>
+      <li>Create some test notes with different tags and dates (or import test data)</li>
+      <li>Test each feature listed below</li>
+      <li>Mark features as working or note any issues</li>
+    </ol>
+  </div>
+
+  <div class="test-section">
+    <h2>✨ Implemented Features</h2>
+    <ul class="feature-list">
+      <li>Full-text search across note titles and content</li>
+      <li>Date range filtering (from/to dates)</li>
+      <li>Tag filtering with visual feedback</li>
+      <li>Save search queries with all filters</li>
+      <li>Search history (last 20 searches)</li>
+      <li>Smart search suggestions</li>
+      <li>Search result caching for performance</li>
+      <li>Keyboard shortcuts (Ctrl+F, Enter, Escape)</li>
+    </ul>
+  </div>
+
+  <div class="test-section">
+    <h2>📋 Feature Tests</h2>
+
+    <div class="test-item">
+      <strong>1. Full-Text Search</strong>
+      <ul>
+        <li>Type a search query in the search box</li>
+        <li>Verify notes are filtered in real-time</li>
+        <li>Test case-insensitive matching</li>
+        <li>Test search in both title and content</li>
+        <li>Press Enter to save to history</li>
+        <li>Use Ctrl+F to focus search</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>2. Date Range Filtering</strong>
+      <ul>
+        <li>Select a "From" date</li>
+        <li>Verify only notes modified after that date are shown</li>
+        <li>Select a "To" date</li>
+        <li>Verify only notes modified before that date are shown</li>
+        <li>Use both dates to create a specific range</li>
+        <li>Click X button to clear date filters</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>3. Tag Filtering</strong>
+      <ul>
+        <li>Create notes with different tags</li>
+        <li>Click a tag in the tag filter section</li>
+        <li>Verify only notes with that tag are shown</li>
+        <li>Verify active tag is highlighted</li>
+        <li>Click Clear or the same tag to remove filter</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>4. Saved Searches</strong>
+      <ul>
+        <li>Configure a search (query + tags + dates + sort)</li>
+        <li>Click the "Save" button</li>
+        <li>Enter a name for the search</li>
+        <li>Verify the search appears in Saved Searches list</li>
+        <li>Reload the page</li>
+        <li>Click the saved search to load it</li>
+        <li>Verify all filters are restored correctly</li>
+        <li>Delete a saved search with the X button</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>5. Search History</strong>
+      <ul>
+        <li>Perform several searches</li>
+        <li>Click "Recent Searches" to expand</li>
+        <li>Verify your recent searches appear</li>
+        <li>Click a history item to re-run that search</li>
+        <li>Click "Clear History" to remove all history</li>
+        <li>Verify history persists after page reload</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>6. Search Suggestions</strong>
+      <ul>
+        <li>Start typing in the search box</li>
+        <li>Verify suggestions appear automatically</li>
+        <li>Suggestions should include:
+          <ul>
+            <li>Matching items from search history</li>
+            <li>Matching tags (prefixed with "tag:")</li>
+          </ul>
+        </li>
+        <li>Click a suggestion to apply it</li>
+        <li>Tag suggestions should filter by that tag</li>
+        <li>Press Escape to close suggestions</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>7. Combined Filters</strong>
+      <ul>
+        <li>Apply search query</li>
+        <li>Add a tag filter</li>
+        <li>Add a date range</li>
+        <li>Change sort order</li>
+        <li>Verify all filters work together</li>
+        <li>Save this combined search</li>
+        <li>Load it and verify all filters are restored</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>8. Performance Test</strong>
+      <ul>
+        <li>Generate 100+ test notes (use Performance Dashboard)</li>
+        <li>Test search response time</li>
+        <li>Test date range filtering with many notes</li>
+        <li>Test tag filtering with many tags</li>
+        <li>Verify no lag or performance issues</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>9. Keyboard Shortcuts</strong>
+      <ul>
+        <li>Press <code>Ctrl+F</code> (or <code>Cmd+F</code> on Mac)</li>
+        <li>Verify search input is focused</li>
+        <li>Type a query and press <code>Enter</code></li>
+        <li>Verify search is added to history</li>
+        <li>Press <code>Escape</code></li>
+        <li>Verify suggestions close or search clears</li>
+      </ul>
+    </div>
+
+    <div class="test-item">
+      <strong>10. Persistence Test</strong>
+      <ul>
+        <li>Save multiple searches</li>
+        <li>Perform multiple searches (for history)</li>
+        <li>Close the browser tab</li>
+        <li>Reopen NoteForge</li>
+        <li>Verify saved searches are still there</li>
+        <li>Verify search history is still there</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-section">
+    <h2>🎯 Acceptance Criteria</h2>
+    <ul class="feature-list">
+      <li>Search working for note titles and content</li>
+      <li>Filters functional (date range, tags)</li>
+      <li>Saved searches persist across sessions</li>
+      <li>No console errors</li>
+      <li>Search performant with 100+ notes</li>
+    </ul>
+  </div>
+
+  <div class="test-section">
+    <h2>📝 Known Issues / Notes</h2>
+    <p><em>Document any issues found during testing here:</em></p>
+    <textarea
+      style="width: 100%; min-height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"
+      placeholder="Note any bugs, issues, or improvements here..."></textarea>
+  </div>
+
+  <div class="test-section">
+    <h2>📚 Documentation</h2>
+    <p>Full documentation available in:</p>
+    <ul>
+      <li><code>ADVANCED-SEARCH.md</code> - Complete feature documentation</li>
+      <li><code>README.md</code> - General project information</li>
+      <li><code>ARCHITECTURE.md</code> - Technical architecture details</li>
+    </ul>
+  </div>
+
+  <script>
+    // Auto-refresh instructions
+    console.log('Advanced Search Test Page Loaded');
+    console.log('Features implemented:');
+    console.log('1. Full-text search');
+    console.log('2. Date range filtering');
+    console.log('3. Tag filtering');
+    console.log('4. Saved searches');
+    console.log('5. Search history');
+    console.log('6. Search suggestions');
+
+    // Check localStorage for existing data
+    const savedSearches = localStorage.getItem('noteforge-saved-searches');
+    const searchHistory = localStorage.getItem('noteforge-search-history');
+
+    if (savedSearches) {
+      console.log('Existing saved searches:', JSON.parse(savedSearches));
+    }
+    if (searchHistory) {
+      console.log('Existing search history:', JSON.parse(searchHistory));
+    }
+  </script>
+</body>
+</html>

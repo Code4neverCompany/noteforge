@@ -27,6 +27,8 @@ export interface NoteMetadata {
 interface SearchCache {
   query: string
   tagFilter: string | null
+  dateFrom: number | null
+  dateTo: number | null
   sortOrder: SortOrder
   results: NoteMetadata[]
   timestamp: number
@@ -297,7 +299,9 @@ class CachedStorageServiceClass {
   filterAndSortNotesMetadata(
     searchQuery: string,
     tagFilter: string | null,
-    sortOrder: SortOrder
+    sortOrder: SortOrder,
+    dateFrom: number | null = null,
+    dateTo: number | null = null
   ): NoteMetadata[] {
     const startTime = PerformanceService.startTimer()
 
@@ -305,6 +309,8 @@ class CachedStorageServiceClass {
     if (this.searchCache &&
         this.searchCache.query === searchQuery &&
         this.searchCache.tagFilter === tagFilter &&
+        this.searchCache.dateFrom === dateFrom &&
+        this.searchCache.dateTo === dateTo &&
         this.searchCache.sortOrder === sortOrder &&
         Date.now() - this.searchCache.timestamp < this.SEARCH_CACHE_TTL) {
       PerformanceService.endTimer(startTime, 'filterAndSort (cache hit)', {
@@ -331,6 +337,16 @@ class CachedStorageServiceClass {
       metadata = metadata.filter(note => note.tags.includes(tagFilter))
     }
 
+    // Filter by date range
+    if (dateFrom !== null) {
+      metadata = metadata.filter(note => note.updatedAt >= dateFrom)
+    }
+    if (dateTo !== null) {
+      // Add 24 hours to include the entire end date
+      const endOfDay = dateTo + (24 * 60 * 60 * 1000)
+      metadata = metadata.filter(note => note.updatedAt < endOfDay)
+    }
+
     // Sort
     const results = this.sortNotesMetadata(metadata, sortOrder)
 
@@ -338,6 +354,8 @@ class CachedStorageServiceClass {
     this.searchCache = {
       query: searchQuery,
       tagFilter,
+      dateFrom,
+      dateTo,
       sortOrder,
       results,
       timestamp: Date.now()
