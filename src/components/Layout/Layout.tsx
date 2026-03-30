@@ -5,9 +5,13 @@ import './Layout.css'
 
 interface LayoutProps {
   children: ReactNode
+  onCreateNote?: () => void
+  onSelectNote?: (noteId: string) => void
+  currentNoteId?: string | null
+  noteListVersion?: number
 }
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children, onCreateNote, onSelectNote, currentNoteId, noteListVersion }: LayoutProps) {
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('noteforge-theme')
     if (saved) return saved === 'dark'
@@ -59,6 +63,10 @@ export default function Layout({ children }: LayoutProps) {
         onToggle={() => setSidebarOpen(!sidebarOpen)}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode(!darkMode)}
+        onCreateNote={onCreateNote}
+        onSelectNote={onSelectNote}
+        currentNoteId={currentNoteId}
+        noteListVersion={noteListVersion}
       />
 
       <main className={`main-content ${!sidebarOpen ? 'sidebar-closed' : ''}`}>

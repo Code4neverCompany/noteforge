@@ -1,1 +1,1 @@
-export type { Note, NoteExport } from './Note'
+export type { Note, NoteExport, SortOrder } from './Note'

@@ -7,6 +7,8 @@ export interface Note {
   updatedAt: number;
   linkedNotes: string[];
   backlinks: string[];
+  pinned?: boolean;
+  customOrder?: number;
 }
 
 export interface NoteExport {
@@ -14,3 +16,5 @@ export interface NoteExport {
   exportedAt: number;
   notes: Note[];
 }
+
+export type SortOrder = 'dateCreated' | 'dateModified' | 'title' | 'custom'
