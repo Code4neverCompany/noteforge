@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "exportedAt": 1711800000000,
+  "notes": [
+    {
+      "id": "test-note-1",
+      "title": "Welcome to NoteForge",
+      "content": "This is a test note to demonstrate the import functionality.\n\nYou can write in **Markdown** and organize your thoughts.",
+      "tags": ["welcome", "test"],
+      "createdAt": 1711800000000,
+      "updatedAt": 1711800000000,
+      "linkedNotes": [],
+      "backlinks": []
+    },
+    {
+      "id": "test-note-2",
+      "title": "Getting Started",
+      "content": "## How to use NoteForge\n\n1. Create new notes\n2. Export them as JSON or Markdown\n3. Import notes from JSON files\n\nEnjoy your personal knowledge management!",
+      "tags": ["guide", "getting-started"],
+      "createdAt": 1711800100000,
+      "updatedAt": 1711800100000,
+      "linkedNotes": ["test-note-1"],
+      "backlinks": []
+    }
+  ]
+}

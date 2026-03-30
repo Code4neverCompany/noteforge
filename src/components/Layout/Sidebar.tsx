@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import ExportImport from '../ExportImport/ExportImport'
+import { StorageService } from '../../services/StorageService'
 import './Sidebar.css'
 
 interface SidebarProps {
@@ -8,6 +11,11 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode }: SidebarProps) {
+  const [noteCount, setNoteCount] = useState(() => StorageService.getAllNotes().length)
+
+  const handleImportComplete = () => {
+    setNoteCount(StorageService.getAllNotes().length)
+  }
   return (
     <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
       <div className="sidebar-header">
@@ -56,7 +64,7 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode }
       <div className="notes-list">
         <div className="notes-list-header">
           <h2>All Notes</h2>
-          <span className="notes-count">0</span>
+          <span className="notes-count">{noteCount}</span>
         </div>
 
         <div className="empty-state">
@@ -70,6 +78,8 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode }
       </div>
 
       <div className="sidebar-footer">
+        <ExportImport onImportComplete={handleImportComplete} />
+
         <button
           className="theme-toggle"
           onClick={onToggleDarkMode}
