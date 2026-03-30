@@ -234,7 +234,7 @@ export default function Sidebar({ isOpen, onToggle, darkMode, onToggleDarkMode, 
           className="theme-toggle"
           onClick={onToggleDarkMode}
           aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={`${darkMode ? 'Light' : 'Dark'} mode (Ctrl+Shift+D)`}
+          title={`${darkMode ? 'Light' : 'Dark'} mode (Ctrl+B)`}
         >
           {darkMode ? (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
