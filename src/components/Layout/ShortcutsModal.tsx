@@ -26,6 +26,8 @@ export default function ShortcutsModal({ onClose }: ShortcutsModalProps) {
     { keys: `${modKey} + F`, action: 'Focus search' },
     { keys: `${modKey} + B`, action: 'Toggle dark mode' },
     { keys: `${modKey} + Shift + B`, action: 'Toggle sidebar' },
+    { keys: `${modKey} + Z`, action: 'Undo edit' },
+    { keys: `${modKey} + Y`, action: 'Redo edit' },
     { keys: 'Escape', action: 'Clear search / Close dialogs' },
     { keys: '?', action: 'Show this help' },
   ]

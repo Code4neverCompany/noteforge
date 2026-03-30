@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import type { Note } from '../../types'
 import { CachedStorageService } from '../../services/CachedStorageService'
 import TagInput from '../TagInput/TagInput'
+import { useUndoRedo } from '../../hooks/useUndoRedo'
 import './NoteEditor.css'
 
 interface NoteEditorProps {
@@ -20,6 +21,17 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   const [backlinks, setBacklinks] = useState<Note[]>([])
   const [linkedNotes, setLinkedNotes] = useState<Note[]>([])
   const autoSaveTimerRef = useRef<number | null>(null)
+  const isUndoRedoAction = useRef(false)
+
+  const {
+    currentState,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
+    pushState,
+    resetHistory,
+  } = useUndoRedo({ title: '', content: '' })
 
   useEffect(() => {
     if (noteId) {
@@ -29,6 +41,7 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
         setTitle(loadedNote.title)
         setContent(loadedNote.content)
         setTags(loadedNote.tags || [])
+        resetHistory({ title: loadedNote.title, content: loadedNote.content })
 
         const backlinkNotes = loadedNote.backlinks
           .map(id => CachedStorageService.getNote(id))
@@ -47,8 +60,9 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
       setTags([])
       setBacklinks([])
       setLinkedNotes([])
+      resetHistory({ title: '', content: '' })
     }
-  }, [noteId])
+  }, [noteId, resetHistory])
 
   const saveNote = (newTitle: string, newContent: string, newTags: string[]) => {
     if (!noteId) return
@@ -77,9 +91,59 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
     }
   }
 
+  // Sync undo/redo state with editor
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => {
+    if (isUndoRedoAction.current && noteId) {
+      setTitle(currentState.title)
+      setContent(currentState.content)
+
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current)
+      }
+
+      autoSaveTimerRef.current = setTimeout(() => {
+        CachedStorageService.updateNote(noteId, {
+          title: currentState.title,
+          content: currentState.content,
+          tags: tags,
+        })
+
+        if (onNoteChange) {
+          onNoteChange()
+        }
+      }, 500)
+
+      isUndoRedoAction.current = false
+    }
+  }, [currentState, tags, noteId, onNoteChange])
+
+  // Keyboard shortcuts for undo/redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        if (canUndo) {
+          isUndoRedoAction.current = true
+          undo()
+        }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+        e.preventDefault()
+        if (canRedo) {
+          isUndoRedoAction.current = true
+          redo()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [canUndo, canRedo, undo, redo])
+
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTitle = e.target.value
     setTitle(newTitle)
+    pushState({ title: newTitle, content })
 
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current)
@@ -93,6 +157,7 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newContent = e.target.value
     setContent(newContent)
+    pushState({ title, content: newContent })
 
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current)
@@ -133,6 +198,20 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   const handleDeleteCancel = () => {
     setShowDeleteConfirm(false)
   }
+
+  const handleUndo = useCallback(() => {
+    if (canUndo) {
+      isUndoRedoAction.current = true
+      undo()
+    }
+  }, [canUndo, undo])
+
+  const handleRedo = useCallback(() => {
+    if (canRedo) {
+      isUndoRedoAction.current = true
+      redo()
+    }
+  }, [canRedo, redo])
 
   useEffect(() => {
     return () => {
@@ -183,17 +262,43 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
             placeholder="Untitled"
             className="editor-title-input"
           />
-          <button
-            onClick={handleDeleteClick}
-            className="delete-note-btn"
-            title="Delete note"
-            aria-label="Delete note"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-              <path d="M10 11v6M14 11v6" />
-            </svg>
-          </button>
+          <div className="editor-actions">
+            <button
+              onClick={handleUndo}
+              className="editor-action-btn"
+              disabled={!canUndo}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+            </button>
+            <button
+              onClick={handleRedo}
+              className="editor-action-btn"
+              disabled={!canRedo}
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 7v6h-6" />
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+              </svg>
+            </button>
+            <button
+              onClick={handleDeleteClick}
+              className="delete-note-btn"
+              title="Delete note"
+              aria-label="Delete note"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                <path d="M10 11v6M14 11v6" />
+              </svg>
+            </button>
+          </div>
         </div>
         <TagInput
           tags={tags}
