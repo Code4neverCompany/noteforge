@@ -1,13 +1,26 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Layout from './components/Layout/Layout'
 import NoteEditor from './components/Editor/NoteEditor'
 import { CachedStorageService } from './services/CachedStorageService'
+import { CloudSyncService } from './services/CloudSyncService'
 import type { Note } from './types'
 import './App.css'
 
 function App() {
   const [currentNoteId, setCurrentNoteId] = useState<string | null>(null)
   const [noteListVersion, setNoteListVersion] = useState(0)
+
+  useEffect(() => {
+    // Initialize cloud sync on app start
+    if (CloudSyncService.isSyncEnabled()) {
+      CloudSyncService.startAutoSync()
+    }
+
+    // Cleanup on unmount
+    return () => {
+      CloudSyncService.stopAutoSync()
+    }
+  }, [])
 
   const handleCreateNote = () => {
     const newNote: Note = {

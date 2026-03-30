@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Sync Test - NoteForge</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    h2 {
+      color: #666;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button.success {
+      background: #28a745;
+    }
+    button.danger {
+      background: #dc3545;
+    }
+    .result {
+      background: #f8f9fa;
+      border-left: 4px solid #007bff;
+      padding: 15px;
+      margin: 10px 0;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔄 Cloud Sync & Backup Test Suite</h1>
+  <p>This page tests the CloudSyncService functionality independently.</p>
+
+  <div class="test-section">
+    <h2>1. Service Initialization</h2>
+    <button onclick="testInit()">Test Init</button>
+    <div id="init-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>2. Enable/Disable Sync</h2>
+    <button onclick="testEnableSync()">Enable Sync</button>
+    <button onclick="testDisableSync()">Disable Sync</button>
+    <button onclick="testGetSyncStatus()">Get Status</button>
+    <div id="sync-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>3. Create Backup</h2>
+    <button onclick="testCreateManualBackup()">Create Manual Backup</button>
+    <button onclick="testCreateAutoBackup()">Create Auto Backup</button>
+    <div id="backup-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>4. List Backups</h2>
+    <button onclick="testListBackups()">List All Backups</button>
+    <div id="list-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>5. Backup Operations</h2>
+    <button onclick="testRestoreBackup()">Restore Latest Backup</button>
+    <button class="danger" onclick="testDeleteOldestBackup()">Delete Oldest Backup</button>
+    <button onclick="testCleanupBackups()">Cleanup Old Backups</button>
+    <div id="ops-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>6. Test Data Setup</h2>
+    <button class="success" onclick="createTestNotes()">Create Test Notes</button>
+    <button class="danger" onclick="clearAllNotes()">Clear All Notes</button>
+    <div id="data-result"></div>
+  </div>
+
+  <script type="module">
+    // Import the CloudSyncService (will work when served via dev server)
+    // For this standalone test, we'll include a mock implementation
+
+    const STORAGE_KEY = 'noteforge-notes';
+    const BACKUP_KEY_PREFIX = 'noteforge-backup-';
+    const LAST_SYNC_KEY = 'noteforge-last-sync';
+    const SYNC_ENABLED_KEY = 'noteforge-sync-enabled';
+    const AUTO_SYNC_INTERVAL_KEY = 'noteforge-auto-sync-interval';
+    const MAX_BACKUPS = 10;
+
+    // Mock CloudSyncService for testing
+    const CloudSyncService = {
+      isSyncEnabled() {
+        return localStorage.getItem(SYNC_ENABLED_KEY) === 'true';
+      },
+
+      setSyncEnabled(enabled) {
+        localStorage.setItem(SYNC_ENABLED_KEY, String(enabled));
+      },
+
+      getSyncStatus() {
+        const lastSyncStr = localStorage.getItem(LAST_SYNC_KEY);
+        const lastSync = lastSyncStr ? parseInt(lastSyncStr, 10) : null;
+
+        return {
+          lastSync,
+          enabled: this.isSyncEnabled(),
+          autoSyncInterval: parseInt(localStorage.getItem(AUTO_SYNC_INTERVAL_KEY) || '300000'),
+          backupCount: this.getAllBackups().length
+        };
+      },
+
+      createBackup(type = 'manual') {
+        const notesData = localStorage.getItem(STORAGE_KEY);
+        const notes = notesData ? JSON.parse(notesData) : [];
+
+        const backupId = `${type}-${Date.now()}`;
+        const backup = {
+          id: backupId,
+          timestamp: Date.now(),
+          notes,
+          version: '1.0.0'
+        };
+
+        localStorage.setItem(BACKUP_KEY_PREFIX + backupId, JSON.stringify(backup));
+        this.cleanupOldBackups();
+
+        return backupId;
+      },
+
+      getAllBackups() {
+        const backups = [];
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(BACKUP_KEY_PREFIX)) {
+            const backupData = localStorage.getItem(key);
+            if (backupData) {
+              try {
+                backups.push(JSON.parse(backupData));
+              } catch (e) {
+                // Skip invalid backup
+              }
+            }
+          }
+        }
+
+        return backups.sort((a, b) => b.timestamp - a.timestamp);
+      },
+
+      getBackup(backupId) {
+        const backupData = localStorage.getItem(BACKUP_KEY_PREFIX + backupId);
+        return backupData ? JSON.parse(backupData) : null;
+      },
+
+      restoreBackup(backupId) {
+        const backup = this.getBackup(backupId);
+        if (!backup) {
+          throw new Error('Backup not found');
+        }
+
+        // Create safety backup
+        this.createBackup('manual');
+
+        // Restore
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(backup.notes));
+      },
+
+      deleteBackup(backupId) {
+        localStorage.removeItem(BACKUP_KEY_PREFIX + backupId);
+      },
+
+      cleanupOldBackups() {
+        const backups = this.getAllBackups();
+
+        if (backups.length > MAX_BACKUPS) {
+          const toDelete = backups.slice(MAX_BACKUPS);
+          toDelete.forEach(backup => {
+            this.deleteBackup(backup.id);
+          });
+        }
+      },
+
+      performSync() {
+        this.createBackup('auto');
+        localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
+      }
+    };
+
+    // Make functions globally available
+    window.CloudSyncService = CloudSyncService;
+
+    window.testInit = function() {
+      const result = document.getElementById('init-result');
+      try {
+        const status = CloudSyncService.getSyncStatus();
+        result.innerHTML = `
+          <div class="status success">✅ Service initialized successfully</div>
+          <div class="result">${JSON.stringify(status, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testEnableSync = function() {
+      const result = document.getElementById('sync-result');
+      try {
+        CloudSyncService.setSyncEnabled(true);
+        const status = CloudSyncService.getSyncStatus();
+        result.innerHTML = `
+          <div class="status success">✅ Sync enabled</div>
+          <div class="result">${JSON.stringify(status, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testDisableSync = function() {
+      const result = document.getElementById('sync-result');
+      try {
+        CloudSyncService.setSyncEnabled(false);
+        const status = CloudSyncService.getSyncStatus();
+        result.innerHTML = `
+          <div class="status info">ℹ️ Sync disabled</div>
+          <div class="result">${JSON.stringify(status, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testGetSyncStatus = function() {
+      const result = document.getElementById('sync-result');
+      try {
+        const status = CloudSyncService.getSyncStatus();
+        result.innerHTML = `
+          <div class="status info">ℹ️ Current sync status</div>
+          <div class="result">${JSON.stringify(status, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testCreateManualBackup = function() {
+      const result = document.getElementById('backup-result');
+      try {
+        const backupId = CloudSyncService.createBackup('manual');
+        const backup = CloudSyncService.getBackup(backupId);
+        result.innerHTML = `
+          <div class="status success">✅ Manual backup created: ${backupId}</div>
+          <div class="result">${JSON.stringify(backup, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testCreateAutoBackup = function() {
+      const result = document.getElementById('backup-result');
+      try {
+        const backupId = CloudSyncService.createBackup('auto');
+        const backup = CloudSyncService.getBackup(backupId);
+        result.innerHTML = `
+          <div class="status success">✅ Auto backup created: ${backupId}</div>
+          <div class="result">${JSON.stringify(backup, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testListBackups = function() {
+      const result = document.getElementById('list-result');
+      try {
+        const backups = CloudSyncService.getAllBackups();
+        result.innerHTML = `
+          <div class="status info">ℹ️ Found ${backups.length} backup(s)</div>
+          <div class="result">${JSON.stringify(backups, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testRestoreBackup = function() {
+      const result = document.getElementById('ops-result');
+      try {
+        const backups = CloudSyncService.getAllBackups();
+        if (backups.length === 0) {
+          result.innerHTML = `<div class="status error">❌ No backups available to restore</div>`;
+          return;
+        }
+
+        const latest = backups[0];
+        CloudSyncService.restoreBackup(latest.id);
+        result.innerHTML = `
+          <div class="status success">✅ Restored backup: ${latest.id}</div>
+          <div class="result">Notes restored: ${latest.notes.length}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testDeleteOldestBackup = function() {
+      const result = document.getElementById('ops-result');
+      try {
+        const backups = CloudSyncService.getAllBackups();
+        if (backups.length === 0) {
+          result.innerHTML = `<div class="status error">❌ No backups available to delete</div>`;
+          return;
+        }
+
+        const oldest = backups[backups.length - 1];
+        CloudSyncService.deleteBackup(oldest.id);
+        result.innerHTML = `
+          <div class="status success">✅ Deleted backup: ${oldest.id}</div>
+          <div class="result">Remaining backups: ${CloudSyncService.getAllBackups().length}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.testCleanupBackups = function() {
+      const result = document.getElementById('ops-result');
+      try {
+        const beforeCount = CloudSyncService.getAllBackups().length;
+        CloudSyncService.cleanupOldBackups();
+        const afterCount = CloudSyncService.getAllBackups().length;
+
+        result.innerHTML = `
+          <div class="status success">✅ Cleanup completed</div>
+          <div class="result">Before: ${beforeCount} backups\nAfter: ${afterCount} backups\nDeleted: ${beforeCount - afterCount}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.createTestNotes = function() {
+      const result = document.getElementById('data-result');
+      try {
+        const testNotes = [
+          {
+            id: crypto.randomUUID(),
+            title: 'Test Note 1',
+            content: 'This is a test note for backup testing.',
+            tags: ['test', 'backup'],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            linkedNotes: [],
+            backlinks: []
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Test Note 2',
+            content: 'Another test note with different content.',
+            tags: ['test', 'sync'],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            linkedNotes: [],
+            backlinks: []
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Test Note 3',
+            content: 'Third test note for comprehensive testing.',
+            tags: ['test'],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            linkedNotes: [],
+            backlinks: []
+          }
+        ];
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(testNotes));
+        result.innerHTML = `
+          <div class="status success">✅ Created ${testNotes.length} test notes</div>
+          <div class="result">${JSON.stringify(testNotes, null, 2)}</div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    window.clearAllNotes = function() {
+      const result = document.getElementById('data-result');
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        result.innerHTML = `<div class="status info">ℹ️ All notes cleared</div>`;
+      } catch (error) {
+        result.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    };
+
+    // Auto-run initialization test
+    setTimeout(() => {
+      testInit();
+    }, 100);
+  </script>
+</body>
+</html>
