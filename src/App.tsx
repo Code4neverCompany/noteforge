@@ -3,6 +3,7 @@ import Layout from './components/Layout/Layout'
 import NoteEditor from './components/Editor/NoteEditor'
 import { CachedStorageService } from './services/CachedStorageService'
 import { CloudSyncService } from './services/CloudSyncService'
+import { ProductionMonitoringService } from './services/ProductionMonitoringService'
 import type { Note } from './types'
 import './App.css'
 
@@ -11,6 +12,9 @@ function App() {
   const [noteListVersion, setNoteListVersion] = useState(0)
 
   useEffect(() => {
+    // Initialize production monitoring
+    ProductionMonitoringService.initialize()
+
     // Initialize cloud sync on app start
     if (CloudSyncService.isSyncEnabled()) {
       CloudSyncService.startAutoSync()
@@ -19,6 +23,7 @@ function App() {
     // Cleanup on unmount
     return () => {
       CloudSyncService.stopAutoSync()
+      ProductionMonitoringService.destroy()
     }
   }, [])
 
