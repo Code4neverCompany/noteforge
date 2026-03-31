@@ -125,6 +125,7 @@ export default function VirtualNoteList({
       style={{ height: containerHeight, width: '100%' }}
       rowCount={notes.length}
       rowHeight={itemHeight}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rowComponent={NoteItem as any}
       rowProps={{
         notes,

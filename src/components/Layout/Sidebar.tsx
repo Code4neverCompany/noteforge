@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import ExportImport from '../ExportImport/ExportImport'
 import AdvancedSearch from '../Search/AdvancedSearch'
 import { CachedStorageService, type NoteMetadata } from '../../services/CachedStorageService'
@@ -43,7 +43,7 @@ export default function Sidebar({ isOpen, onToggle, sidebarWidth, onCreateNote, 
     })
   }, [registerSearchInput, registerClearSearch])
 
-  const loadNotes = () => {
+  const loadNotes = useCallback(() => {
     // Use optimized cached service with search caching
     const filtered = CachedStorageService.filterAndSortNotesMetadata(
       searchQuery,
@@ -54,11 +54,11 @@ export default function Sidebar({ isOpen, onToggle, sidebarWidth, onCreateNote, 
     )
     setNotes(filtered)
     setAllTags(CachedStorageService.getAllTags())
-  }
+  }, [searchQuery, selectedTag, sortOrder, dateFrom, dateTo])
 
   useEffect(() => {
     loadNotes()
-  }, [sortOrder, noteListVersion, searchQuery, selectedTag, dateFrom, dateTo])
+  }, [loadNotes, noteListVersion])
 
   const handleImportComplete = () => {
     loadNotes()

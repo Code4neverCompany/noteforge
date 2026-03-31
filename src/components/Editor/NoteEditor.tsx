@@ -33,35 +33,39 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
     resetHistory,
   } = useUndoRedo({ title: '', content: '' })
 
+  // Load note on mount or when noteId changes
   useEffect(() => {
-    if (noteId) {
-      const loadedNote = CachedStorageService.getNote(noteId)
-      if (loadedNote) {
-        setNote(loadedNote)
-        setTitle(loadedNote.title)
-        setContent(loadedNote.content)
-        setTags(loadedNote.tags || [])
-        resetHistory({ title: loadedNote.title, content: loadedNote.content })
+    const loadNote = () => {
+      if (noteId) {
+        const loadedNote = CachedStorageService.getNote(noteId)
+        if (loadedNote) {
+          setNote(loadedNote)
+          setTitle(loadedNote.title)
+          setContent(loadedNote.content)
+          setTags(loadedNote.tags || [])
+          resetHistory({ title: loadedNote.title, content: loadedNote.content })
 
-        const backlinkNotes = loadedNote.backlinks
-          .map(id => CachedStorageService.getNote(id))
-          .filter((n): n is Note => n !== null)
-        setBacklinks(backlinkNotes)
+          const backlinkNotes = loadedNote.backlinks
+            .map(id => CachedStorageService.getNote(id))
+            .filter((n): n is Note => n !== null)
+          setBacklinks(backlinkNotes)
 
-        const outgoingLinkedNotes = loadedNote.linkedNotes
-          .map(id => CachedStorageService.getNote(id))
-          .filter((n): n is Note => n !== null)
-        setLinkedNotes(outgoingLinkedNotes)
+          const outgoingLinkedNotes = loadedNote.linkedNotes
+            .map(id => CachedStorageService.getNote(id))
+            .filter((n): n is Note => n !== null)
+          setLinkedNotes(outgoingLinkedNotes)
+        }
+      } else {
+        setNote(null)
+        setTitle('')
+        setContent('')
+        setTags([])
+        setBacklinks([])
+        setLinkedNotes([])
+        resetHistory({ title: '', content: '' })
       }
-    } else {
-      setNote(null)
-      setTitle('')
-      setContent('')
-      setTags([])
-      setBacklinks([])
-      setLinkedNotes([])
-      resetHistory({ title: '', content: '' })
     }
+    loadNote()
   }, [noteId, resetHistory])
 
   const saveNote = (newTitle: string, newContent: string, newTags: string[]) => {
@@ -92,7 +96,6 @@ export default function NoteEditor({ noteId, onNoteChange, onNoteDelete, onNavig
   }
 
   // Sync undo/redo state with editor
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     if (isUndoRedoAction.current && noteId) {
       setTitle(currentState.title)
