@@ -1,4 +1,4 @@
-import { FixedSizeList as List } from 'react-window'
+import { List } from 'react-window'
 import type { NoteMetadata } from '../../services/CachedStorageService'
 import type { SortOrder } from '../../types'
 
@@ -13,32 +13,23 @@ interface VirtualNoteListProps {
   onDrop: (targetNoteId: string) => void
 }
 
-interface NoteItemProps {
-  index: number
-  style: React.CSSProperties
-  data: {
-    notes: NoteMetadata[]
-    currentNoteId: string | null
-    onSelectNote: (noteId: string) => void
-    onTogglePin: (noteId: string) => void
-    sortOrder: SortOrder
-    onDragStart: (noteId: string) => void
-    onDragOver: (e: React.DragEvent) => void
-    onDrop: (targetNoteId: string) => void
-  }
+interface RowProps {
+  notes: NoteMetadata[]
+  currentNoteId: string | null
+  onSelectNote: (noteId: string) => void
+  onTogglePin: (noteId: string) => void
+  sortOrder: SortOrder
+  onDragStart: (noteId: string) => void
+  onDragOver: (e: React.DragEvent) => void
+  onDrop: (targetNoteId: string) => void
 }
 
-const NoteItem = ({ index, style, data }: NoteItemProps) => {
-  const {
-    notes,
-    currentNoteId,
-    onSelectNote,
-    onTogglePin,
-    sortOrder,
-    onDragStart,
-    onDragOver,
-    onDrop
-  } = data
+interface NoteItemProps extends RowProps {
+  index: number
+  style: React.CSSProperties
+}
+
+const NoteItem = ({ index, style, notes, currentNoteId, onSelectNote, onTogglePin, sortOrder, onDragStart, onDragOver, onDrop }: NoteItemProps) => {
 
   const note = notes[index]
 
@@ -130,12 +121,12 @@ export default function VirtualNoteList({
   }
 
   return (
-    <List
-      height={containerHeight}
-      itemCount={notes.length}
-      itemSize={itemHeight}
-      width="100%"
-      itemData={{
+    <List<RowProps>
+      style={{ height: containerHeight, width: '100%' }}
+      rowCount={notes.length}
+      rowHeight={itemHeight}
+      rowComponent={NoteItem as any}
+      rowProps={{
         notes,
         currentNoteId,
         onSelectNote,
@@ -145,8 +136,6 @@ export default function VirtualNoteList({
         onDragOver,
         onDrop
       }}
-    >
-      {NoteItem}
-    </List>
+    />
   )
 }

@@ -128,14 +128,14 @@ export default function Layout({ children, onCreateNote, onSelectNote, currentNo
       <Sidebar
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen(!sidebarOpen)}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode(!darkMode)}
+        sidebarWidth={300}
         onCreateNote={onCreateNote}
         onSelectNote={onSelectNote}
         currentNoteId={currentNoteId}
         noteListVersion={noteListVersion}
         onShowPerformance={() => setShowPerformance(true)}
         onShowShortcuts={() => setShowShortcuts(true)}
+        onShowSettings={() => {}}
         registerSearchInput={registerSearchInput}
         registerClearSearch={registerClearSearch}
       />

@@ -1,0 +1,318 @@
+.share-mgmt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.share-mgmt-dialog {
+  background: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.share-mgmt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.share-mgmt-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.share-mgmt-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.share-mgmt-close:hover {
+  background-color: #f3f4f6;
+}
+
+.share-mgmt-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.share-mgmt-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.share-mgmt-empty p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.share-mgmt-empty-hint {
+  font-size: 14px;
+  margin-top: 8px !important;
+}
+
+.share-mgmt-section {
+  margin-bottom: 32px;
+}
+
+.share-mgmt-section:last-child {
+  margin-bottom: 0;
+}
+
+.share-mgmt-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-item {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: white;
+  transition: border-color 0.2s;
+}
+
+.share-item:hover {
+  border-color: #d1d5db;
+}
+
+.share-item-inactive {
+  opacity: 0.6;
+  background: #f9fafb;
+}
+
+.share-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.share-permission {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.share-permission.view {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.share-permission.edit {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.share-expiry {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.share-status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.share-item-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 12px;
+}
+
+.share-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.share-item-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.share-item-btn-copy {
+  background: #f3f4f6;
+  color: #374151;
+  flex: 1;
+}
+
+.share-item-btn-copy:hover {
+  background: #e5e7eb;
+}
+
+.share-item-btn-revoke {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.share-item-btn-revoke:hover {
+  background: #fecaca;
+}
+
+.share-item-btn-revoke:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.share-mgmt-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.share-mgmt-btn {
+  padding: 10px 24px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.share-mgmt-btn:hover {
+  background: #2563eb;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .share-mgmt-dialog {
+    background: #1f2937;
+  }
+
+  .share-mgmt-header {
+    border-bottom-color: #374151;
+  }
+
+  .share-mgmt-header h2 {
+    color: #f9fafb;
+  }
+
+  .share-mgmt-close {
+    color: #9ca3af;
+  }
+
+  .share-mgmt-close:hover {
+    background-color: #374151;
+  }
+
+  .share-mgmt-empty {
+    color: #9ca3af;
+  }
+
+  .share-mgmt-section-title {
+    color: #e5e7eb;
+  }
+
+  .share-item {
+    background: #111827;
+    border-color: #374151;
+  }
+
+  .share-item:hover {
+    border-color: #4b5563;
+  }
+
+  .share-item-inactive {
+    background: #1f2937;
+  }
+
+  .share-permission.view {
+    background: #1e3a8a;
+    color: #bfdbfe;
+  }
+
+  .share-permission.edit {
+    background: #78350f;
+    color: #fef3c7;
+  }
+
+  .share-expiry {
+    color: #9ca3af;
+  }
+
+  .share-status-badge {
+    background: #7f1d1d;
+    color: #fecaca;
+  }
+
+  .share-item-stats {
+    color: #9ca3af;
+  }
+
+  .share-item-btn-copy {
+    background: #374151;
+    color: #e5e7eb;
+  }
+
+  .share-item-btn-copy:hover {
+    background: #4b5563;
+  }
+
+  .share-item-btn-revoke {
+    background: #7f1d1d;
+    color: #fecaca;
+  }
+
+  .share-item-btn-revoke:hover {
+    background: #991b1b;
+  }
+
+  .share-mgmt-footer {
+    border-top-color: #374151;
+  }
+}

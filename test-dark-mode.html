@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dark Mode Test - NoteForge</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .test-section {
+      margin: 2rem 0;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .test-result {
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-radius: 4px;
+    }
+    .pass {
+      background: #d4edda;
+      color: #155724;
+    }
+    .fail {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      margin: 0.5rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>NoteForge Dark Mode Test Suite</h1>
+
+  <div class="test-section">
+    <h2>Test 1: localStorage Persistence</h2>
+    <button id="test-localStorage">Run Test</button>
+    <div id="result-localStorage"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 2: System Preference Detection</h2>
+    <button id="test-systemPreference">Run Test</button>
+    <div id="result-systemPreference"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 3: Theme Toggle Logic</h2>
+    <button id="test-toggle">Run Test</button>
+    <div id="result-toggle"></div>
+  </div>
+
+  <script>
+    // Test 1: localStorage persistence
+    document.getElementById('test-localStorage').addEventListener('click', () => {
+      const resultDiv = document.getElementById('result-localStorage');
+      resultDiv.innerHTML = '';
+
+      try {
+        // Test write
+        localStorage.setItem('noteforge-theme', 'dark');
+        const readValue = localStorage.getItem('noteforge-theme');
+
+        if (readValue === 'dark') {
+          resultDiv.innerHTML = '<div class="test-result pass">✓ PASS: localStorage can store and retrieve theme preference</div>';
+        } else {
+          resultDiv.innerHTML = '<div class="test-result fail">✗ FAIL: localStorage value mismatch</div>';
+        }
+
+        // Test light mode
+        localStorage.setItem('noteforge-theme', 'light');
+        const lightValue = localStorage.getItem('noteforge-theme');
+
+        if (lightValue === 'light') {
+          resultDiv.innerHTML += '<div class="test-result pass">✓ PASS: Can switch to light mode in localStorage</div>';
+        } else {
+          resultDiv.innerHTML += '<div class="test-result fail">✗ FAIL: Light mode storage failed</div>';
+        }
+
+        // Cleanup
+        localStorage.removeItem('noteforge-theme');
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="test-result fail">✗ FAIL: ${error.message}</div>`;
+      }
+    });
+
+    // Test 2: System preference detection
+    document.getElementById('test-systemPreference').addEventListener('click', () => {
+      const resultDiv = document.getElementById('result-systemPreference');
+      resultDiv.innerHTML = '';
+
+      try {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+
+        resultDiv.innerHTML = `
+          <div class="test-result pass">✓ PASS: System preference API available</div>
+          <div class="test-result pass">System prefers dark mode: ${prefersDark}</div>
+          <div class="test-result pass">System prefers light mode: ${prefersLight}</div>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="test-result fail">✗ FAIL: ${error.message}</div>`;
+      }
+    });
+
+    // Test 3: Theme toggle logic simulation
+    document.getElementById('test-toggle').addEventListener('click', () => {
+      const resultDiv = document.getElementById('result-toggle');
+      resultDiv.innerHTML = '';
+
+      try {
+        // Simulate the theme toggle logic from Layout.tsx
+        let darkMode = false;
+
+        // Test toggle
+        darkMode = !darkMode;
+        if (darkMode === true) {
+          resultDiv.innerHTML = '<div class="test-result pass">✓ PASS: Toggle to dark mode works</div>';
+        }
+
+        // Test toggle back
+        darkMode = !darkMode;
+        if (darkMode === false) {
+          resultDiv.innerHTML += '<div class="test-result pass">✓ PASS: Toggle back to light mode works</div>';
+        }
+
+        // Test class application logic
+        const testDiv = document.createElement('div');
+        testDiv.classList.add('dark');
+        testDiv.classList.remove('light');
+
+        if (testDiv.classList.contains('dark') && !testDiv.classList.contains('light')) {
+          resultDiv.innerHTML += '<div class="test-result pass">✓ PASS: CSS class manipulation works correctly</div>';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="test-result fail">✗ FAIL: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -156,8 +156,6 @@ export class TestDataGenerator {
    * Add links between notes (simulate note relationships)
    */
   static addRandomLinks(notes: Note[], linkProbability: number = 0.1): Note[] {
-    const notesByTitle = new Map(notes.map(n => [n.title, n]))
-
     notes.forEach(note => {
       const linkedTitles: string[] = []
 

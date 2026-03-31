@@ -1,0 +1,350 @@
+.settings-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.settings-modal {
+  background: var(--bg);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--text-h);
+}
+
+.close-button {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  transition: background-color 0.2s ease;
+}
+
+.close-button:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.settings-content {
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.settings-section {
+  margin-bottom: 2rem;
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-section h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.125rem;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.settings-description {
+  margin: 0 0 1rem 0;
+  color: var(--text);
+  opacity: 0.8;
+  font-size: 0.875rem;
+}
+
+/* Theme Selection */
+.theme-category {
+  margin-bottom: 1.5rem;
+}
+
+.theme-category:last-child {
+  margin-bottom: 0;
+}
+
+.theme-category-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.875rem;
+  color: var(--text);
+  opacity: 0.7;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.theme-option {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.theme-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.theme-option.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.theme-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+}
+
+.theme-preview-bg {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.theme-preview-text {
+  height: 0.25rem;
+  background: var(--text);
+  border-radius: 0.125rem;
+  opacity: 0.7;
+  width: 80%;
+}
+
+.theme-preview-accent {
+  height: 0.25rem;
+  background: var(--accent);
+  border-radius: 0.125rem;
+  width: 50%;
+}
+
+.theme-name {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-h);
+  text-align: center;
+  font-weight: 500;
+}
+
+.theme-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+/* Font Size Options */
+.font-size-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.75rem;
+}
+
+.font-size-option {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.font-size-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.font-size-option.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.font-size-preview {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.font-size-preview.font-small {
+  font-size: 1.25rem;
+}
+
+.font-size-preview.font-medium {
+  font-size: 1.5rem;
+}
+
+.font-size-preview.font-large {
+  font-size: 1.75rem;
+}
+
+.font-size-preview.font-xlarge {
+  font-size: 2rem;
+}
+
+.font-size-label {
+  font-size: 0.75rem;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Sidebar Width Options */
+.sidebar-width-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.sidebar-width-option {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-width-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.sidebar-width-option.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.sidebar-width-preview {
+  width: 100%;
+  height: 48px;
+  background: var(--code-bg);
+  border-radius: 0.25rem;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.sidebar-width-bar {
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.sidebar-width-bar.compact {
+  width: 30%;
+}
+
+.sidebar-width-bar.normal {
+  width: 40%;
+}
+
+.sidebar-width-bar.wide {
+  width: 50%;
+}
+
+.sidebar-width-content {
+  flex: 1;
+  background: var(--bg);
+}
+
+.sidebar-width-label {
+  font-size: 0.875rem;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.sidebar-width-pixels {
+  font-size: 0.75rem;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+/* Reset Button */
+.reset-button {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.reset-button:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .theme-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .font-size-options,
+  .sidebar-width-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .settings-modal {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .settings-modal-overlay {
+    padding: 0;
+  }
+}
